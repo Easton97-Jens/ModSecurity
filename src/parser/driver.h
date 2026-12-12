@@ -77,6 +77,8 @@ class Driver : public RulesSetProperties {
     void error(const yy::location& l, const std::string& m);
     void error(const yy::location& l, const std::string& m,
         const std::string& c);
+    void warning(const yy::location& l, const std::string& m);
+    static std::string remoteRulesSource(const std::string& uri);
 
     std::list<yy::location *> loc;
 

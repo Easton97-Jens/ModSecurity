@@ -9035,53 +9035,48 @@ YY_RULE_SETUP
 #line 1358 "seclang-scanner.ll"
 {
     HttpsClient c;
-    std::string key;
-    std::string url;
 
-    std::vector<std::string> conf = modsecurity::utils::string::split(yytext, ' ');
-    if (conf.size() < 2) {
+    const std::vector<std::string> conf = modsecurity::utils::string::split(yytext, ' ');
+    if (conf.size() < 3) {
         driver.error (*driver.loc.back(), "", "SecRemoteRules demands a key and a URI");
         throw p::syntax_error(*driver.loc.back(), "");
     }
-    key = conf[1];
-    url = conf[2];
-    c.setKey(key);
+    const std::string& url = conf[2];
+    c.setKey(conf[1]);
 
-    driver.loc.push_back(new yy::location());
-    driver.m_filenames.push_back(url);
-    driver.loc.back()->begin.filename = driver.loc.back()->end.filename = &(driver.m_filenames.back());
-
-    bool ret = c.download(url);
-
-    if (ret == false) {
+    if (!c.download(url)) {
         BEGIN(INITIAL);
-        if (driver.m_remoteRulesActionOnFailed == RulesSet::OnFailedRemoteRulesAction::WarnOnFailedRemoteRulesAction) {
-            /** TODO: Implement the server logging mechanism. */
-        }
+        const std::string message = "SecRemoteRules: Failed to download: " + c.error;
         if (driver.m_remoteRulesActionOnFailed == RulesSet::OnFailedRemoteRulesAction::AbortOnFailedRemoteRulesAction) {
-            driver.error (*driver.loc.back(), "", yytext + std::string(" - Failed to download: ") + c.error);
-            throw p::syntax_error(*driver.loc.back(), "");
+            throw p::syntax_error(*driver.loc.back(), message);
         }
-    }
+        if (driver.m_remoteRulesActionOnFailed == RulesSet::OnFailedRemoteRulesAction::WarnOnFailedRemoteRulesAction) {
+            driver.warning(*driver.loc.back(), message);
+        }
+    } else {
+        driver.loc.push_back(new yy::location());
+        driver.m_filenames.push_back(Driver::remoteRulesSource(url));
+        driver.loc.back()->begin.filename = driver.loc.back()->end.filename = &(driver.m_filenames.back());
 
-    /*
-     * Open a new slot on the buffer stack, yy_scan_string() replaces the
-     * current buffer. Between the two calls the current buffer is on the
-     * stack twice, and Driver::scan_end() pops every buffer on the stack,
-     * so it would free that buffer twice if an exception was thrown there.
-     * Keep these three lines together, and add any error handling above.
-     */
-    YY_BUFFER_STATE temp = YY_CURRENT_BUFFER;
-    yypush_buffer_state(temp);
-    yy_scan_string(c.content.c_str());
+        /*
+         * Open a new slot on the buffer stack, yy_scan_string() replaces the
+         * current buffer. Between the two calls the current buffer is on the
+         * stack twice, and Driver::scan_end() pops every buffer on the stack,
+         * so it would free that buffer twice if an exception was thrown there.
+         * Keep these three lines together, and add any error handling above.
+         */
+        YY_BUFFER_STATE temp = YY_CURRENT_BUFFER;
+        yypush_buffer_state(temp);
+        yy_scan_string(c.content.c_str());
+    }
 }
 	YY_BREAK
 case 559:
 YY_RULE_SETUP
-#line 1402 "seclang-scanner.ll"
+#line 1397 "seclang-scanner.ll"
 ECHO;
 	YY_BREAK
-#line 9085 "seclang-scanner.cc"
+#line 9080 "seclang-scanner.cc"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -10186,7 +10181,7 @@ void yyfree (void * ptr )
 
 /* %ok-for-header */
 
-#line 1402 "seclang-scanner.ll"
+#line 1397 "seclang-scanner.ll"
 
 
 namespace modsecurity {
