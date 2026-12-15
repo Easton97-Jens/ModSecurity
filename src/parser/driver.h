@@ -15,6 +15,7 @@
 
 #ifdef __cplusplus
 #include <string>
+#include <string_view>
 #include <map>
 #include <stack>
 #include <vector>
@@ -78,7 +79,7 @@ class Driver : public RulesSetProperties {
     void error(const yy::location& l, const std::string& m,
         const std::string& c);
     void warning(const yy::location& l, const std::string& m);
-    static std::string remoteRulesSource(const std::string& uri);
+    static std::string remoteRulesSource(std::string_view uri);
 
     std::list<yy::location *> loc;
 

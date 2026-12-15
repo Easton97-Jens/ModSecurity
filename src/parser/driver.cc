@@ -237,16 +237,16 @@ void Driver::warning(const yy::location& l, const std::string& m) {
 }
 
 
-std::string Driver::remoteRulesSource(const std::string& uri) {
+std::string Driver::remoteRulesSource(std::string_view uri) {
     const size_t schemeEnd = uri.find("://");
-    if (schemeEnd == std::string::npos) {
+    if (schemeEnd == std::string_view::npos) {
         return "<remote rules>";
     }
 
     // Keep a useful source label without URL credentials, queries or fragments.
-    std::string source = uri.substr(0, uri.find_first_of("?#"));
-    const size_t authorityStart = source.find_first_not_of('/', schemeEnd + 3);
-    if (authorityStart != std::string::npos) {
+    std::string source(uri.substr(0, uri.find_first_of("?#")));
+    if (const size_t authorityStart = source.find_first_not_of('/', schemeEnd + 3);
+        authorityStart != std::string::npos) {
         const size_t authorityEnd = source.find('/', authorityStart);
         const size_t userInfoEnd = source.rfind('@', authorityEnd);
         if (userInfoEnd != std::string::npos && userInfoEnd >= authorityStart) {
