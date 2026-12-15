@@ -15,6 +15,9 @@
 
 #include "src/parser/driver.h"
 
+#include <iostream>
+#include <sstream>
+
 #include "modsecurity/rules_set_properties.h"
 #include "src/parser/seclang-parser.hh"
 #include "modsecurity/audit_log.h"
@@ -220,6 +223,37 @@ void Driver::error(const yy::location& l, const std::string& m,
     if (c.empty() == false) {
         m_parserError << c;
     }
+}
+
+
+void Driver::warning(const yy::location& l, const std::string& m) {
+    std::ostringstream message;
+    message << "ModSecurity: " << l << ": " << m;
+    if (m_debugLog && m_debugLog->isLogFileSet() && m_debugLog->getDebugLogLevel() >= 1) {
+        m_debugLog->write(1, message.str());
+    } else {
+        std::cerr << message.str() << '\n';
+    }
+}
+
+
+std::string Driver::remoteRulesSource(std::string_view uri) {
+    const size_t schemeEnd = uri.find("://");
+    if (schemeEnd == std::string_view::npos) {
+        return "<remote rules>";
+    }
+
+    // Keep a useful source label without URL credentials, queries or fragments.
+    std::string source(uri.substr(0, uri.find_first_of("?#")));
+    if (const size_t authorityStart = source.find_first_not_of('/', schemeEnd + 3);
+        authorityStart != std::string::npos) {
+        const size_t authorityEnd = source.find('/', authorityStart);
+        const size_t userInfoEnd = source.rfind('@', authorityEnd);
+        if (userInfoEnd != std::string::npos && userInfoEnd >= authorityStart) {
+            source.erase(authorityStart, userInfoEnd - authorityStart + 1);
+        }
+    }
+    return source;
 }
 
 

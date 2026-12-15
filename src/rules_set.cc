@@ -89,9 +89,10 @@ int RulesSet::loadRemote(const char *key, const char *uri) {
     bool ret = client.download(uri);
 
     if (ret) {
-        return this->load(client.content.c_str(), uri);
+        return this->load(client.content.c_str(), Driver::remoteRulesSource(uri));
     }
 
+    m_parserError << "SecRemoteRules: Failed to download: " << client.error << '\n';
     return -1;
 }
 
